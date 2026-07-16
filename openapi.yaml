@@ -1,0 +1,115 @@
+openapi: 3.0.3
+info:
+  title: Agenda Personal API
+  description: >
+    API REST para el registro de contactos de una agenda personal (punto 5
+    de la prueba técnica OATI - UD). Permite registrar contactos con nombre
+    completo, número de documento, dirección, y listas de correos y
+    teléfonos (uno o más de cada uno).
+  version: "1.0.0"
+servers:
+     - url: http://127.0.0.1:5001
+     - url: http://localhost:5001
+paths:
+  /api/contactos:
+    get:
+      summary: Listar todos los contactos
+      tags: [Contactos]
+      responses:
+        "200":
+          description: Lista de contactos
+    post:
+      summary: Crear un nuevo contacto
+      tags: [Contactos]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactoEntrada"
+      responses:
+        "201":
+          description: Contacto creado
+        "422":
+          description: Datos inválidos
+        "409":
+          description: Documento duplicado
+  /api/contactos/{id}:
+    get:
+      summary: Obtener un contacto por id
+      tags: [Contactos]
+      parameters:
+        - $ref: "#/components/parameters/ContactoId"
+      responses:
+        "200":
+          description: Contacto encontrado
+        "404":
+          description: Contacto no encontrado
+    put:
+      summary: Actualizar un contacto existente
+      tags: [Contactos]
+      parameters:
+        - $ref: "#/components/parameters/ContactoId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactoEntrada"
+      responses:
+        "200":
+          description: Contacto actualizado
+        "404":
+          description: Contacto no encontrado
+        "422":
+          description: Datos inválidos
+    delete:
+      summary: Eliminar un contacto
+      tags: [Contactos]
+      parameters:
+        - $ref: "#/components/parameters/ContactoId"
+      responses:
+        "200":
+          description: Contacto eliminado
+        "404":
+          description: Contacto no encontrado
+  /api/health:
+    get:
+      summary: Estado de la API
+      tags: [Salud]
+      responses:
+        "200":
+          description: API disponible
+components:
+  parameters:
+    ContactoId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+  schemas:
+    ContactoEntrada:
+      type: object
+      required: [nombre_completo, numero_documento, correos, telefonos]
+      properties:
+        nombre_completo:
+          type: string
+          example: "Juana Pérez Gómez"
+        numero_documento:
+          type: string
+          example: "1032456789"
+        direccion:
+          type: string
+          example: "Calle 26 # 45-10, Bogotá"
+        correos:
+          type: array
+          items:
+            type: string
+            format: email
+          example: ["juana.perez@mail.com", "jp.trabajo@mail.com"]
+        telefonos:
+          type: array
+          items:
+            type: string
+          example: ["3001234567", "6015551234"]
